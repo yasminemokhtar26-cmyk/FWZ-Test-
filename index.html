@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A 60-Second Challenge for Axe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, confident, a wink from one gamer brand-builder to a brand that owns "fresh".
+   IDEA: an esports clutch moment: a ticking clock, a word hunt, the reveal of a line made for Axe.
+   PICTURE: the 8x8 grid is the hero; the hidden line lights up in neon green.
+   COLOUR and TYPE: FWZ's own navy-purple, neon green, hot pink, lavender white; Chakra Petch (angular esports) + Inter.
+   LAYOUT: one phone column, three screens: intro, play, pitch; reply CTA at the end. */
+:root{color-scheme:dark;--bg:#201535;--bg2:#2c1f48;--line:#3d2d62;--green:#0bff73;--pink:#ff0074;--white:#f5f3ff;--mute:#b9b0d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--white);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+h1,h2{font-family:'Chakra Petch',sans-serif;font-weight:700;line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+h1{font-size:clamp(36px,10vw,46px)}h2{font-size:30px}
+.k{font:700 13px 'Chakra Petch',sans-serif;color:var(--green)}
+.pink{color:var(--pink)}
+.muted{color:var(--mute)}
+.btn{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:10px;background:var(--green);color:var(--bg);font:700 18px 'Chakra Petch',sans-serif;clip-path:polygon(0 0,100% 0,100% 70%,94% 100%,0 100%)}
+.btn.alt{background:var(--pink);color:#fff}
+.cut{background:var(--bg2);border:1px solid var(--line);padding:14px 16px;margin:12px 0;clip-path:polygon(0 0,100% 0,100% 82%,95% 100%,0 100%)}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.clock{font:700 30px 'Chakra Petch',sans-serif;color:var(--green);min-width:88px;text-align:right}
+.clock.low{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg2);padding:8px;border:1px solid var(--line)}
+.c{aspect-ratio:1;display:grid;place-items:center;font:700 clamp(18px,6vw,26px) 'Chakra Petch',sans-serif;background:#251a3d;color:var(--white);border-radius:6px}
+.c.sel{background:var(--white);color:var(--bg)}
+.c.f{background:var(--pink);color:#fff}
+.c.left{background:var(--green)!important;color:var(--bg)!important;animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.c.left{animation:none}}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.words span{font:700 14px 'Chakra Petch',sans-serif;border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.words span.got{text-decoration:line-through;opacity:.4}
+.msg{font:700 24px/1.2 'Chakra Petch',sans-serif;color:var(--green);text-align:center;margin:14px 0 0;min-height:1.2em;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--bg2);border-left:3px solid var(--green);padding:10px 12px}
+.stat b{display:block;font:700 26px 'Chakra Petch',sans-serif;color:var(--green)}
+.stat span{font-size:13px;color:var(--mute)}
+.sig{margin-top:16px;font-size:14px;color:var(--mute)}
+.sig b{color:var(--white)}
+.copy{background:transparent;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--green);color:var(--bg);padding:9px 14px;border-radius:8px;font:700 15px 'Chakra Petch',sans-serif;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.mark{display:flex;align-items:center;gap:8px;font:700 15px 'Chakra Petch',sans-serif}
+.mark svg{width:26px;height:26px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const D = {"n": 8, "grid": ["WSTAYFRE", "IGAMERSS", "NHBOOSTI", "LEVELUPN", "TCLUTCHH", "EOBMOCCL", "ESPORTSU", "THSERFCH"], "words": [["LEVELUP", 3, 0, 0, 1], ["ESPORTS", 6, 0, 0, 1], ["CLUTCH", 4, 1, 0, 1], ["BOOST", 2, 2, 0, 1], ["FRESH", 7, 5, 0, -1], ["COMBO", 5, 5, 0, -1], ["GAMERS", 1, 1, 0, 1], ["WIN", 0, 0, 1, 0]]};
+const app = document.getElementById('app');
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1500); };
+const MARK = '<span class="mark">FWZ</span>';
+let t0 = 0, timer = null, secs = 60;
+
+function intro() {
+  app.innerHTML = `${MARK}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+  <div class="k">FOR THE AXE TEAM · FROM YASMINE AT FWZ</div>
+  <h1>Can you stay fresh in a <span class="pink">clutch</span> moment?</h1>
+  <p class="muted">Gamers face this every match: the clock is ticking, everyone's watching, and the pressure is real. You have 60 seconds to find 8 hidden words. The letters you don't use reveal a line we wrote just for you.</p>
+  <button class="btn" id="go">Start the clock</button></div>`;
+  document.getElementById('go').onclick = play;
+}
+
+function play() {
+  const n = D.n, found = new Set(), cellUsed = {};
+  D.words.forEach(([w, r, c, dr, dc]) => { for (let i = 0; i < w.length; i++) cellUsed[(r + dr * i) + ',' + (c + dc * i)] = 1; });
+  app.innerHTML = `<div class="hud">${MARK}<div class="clock" id="clk">1:00</div></div>
+  <div class="grid" id="g">${D.grid.map((row, r) => [...row].map((ch, c) => `<div class="c" data-r="${r}" data-c="${c}">${ch}</div>`).join('')).join('')}</div>
+  <div class="words">${D.words.map(([w]) => `<span data-w="${w}">${w}</span>`).join('')}</div>
+  <p class="muted" style="margin:0;font-size:14px">Drag across a word. They run in every direction.</p><div id="out"></div>`;
+  const g = document.getElementById('g'), cell = (r, c) => g.children[r * n + c];
+  t0 = Date.now(); secs = 60;
+  const clk = document.getElementById('clk');
+  timer = setInterval(() => { secs--; clk.textContent = secs > 0 ? '0:' + String(secs).padStart(2, '0') : 'OVERTIME'; clk.classList.toggle('low', secs <= 10);
+    if (secs === 0) toast('Overtime! Keep going, nobody is judging'); }, 1000);
+  let a = null, line = [];
+  const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains('c') ? [+el.dataset.r, +el.dataset.c] : null; };
+  const clear = () => line.forEach(([r, c]) => cell(r, c).classList.remove('sel'));
+  g.addEventListener('pointerdown', e => { const p = at(e); if (!p) return; a = p; try { g.setPointerCapture(e.pointerId); } catch (_) {} clear(); line = [a]; cell(...a).classList.add('sel'); });
+  g.addEventListener('pointermove', e => { if (!a) return; const b = at(e); if (!b) return; const dr = b[0] - a[0], dc = b[1] - a[1];
+    if (dr && dc && Math.abs(dr) !== Math.abs(dc)) return; clear(); line = [];
+    for (let i = 0; i <= Math.max(Math.abs(dr), Math.abs(dc)); i++) line.push([a[0] + Math.sign(dr) * i, a[1] + Math.sign(dc) * i]);
+    line.forEach(([r, c]) => cell(r, c).classList.add('sel')); });
+  const end = () => { if (!a) return; a = null; clear();
+    if (line.length > 1) { const s = line[0], z = line[line.length - 1];
+      const hit = D.words.find(([w, r, c, dr, dc]) => { const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+        return w.length === line.length && ((s[0] === r && s[1] === c && z[0] === er && z[1] === ec) || (z[0] === r && z[1] === c && s[0] === er && s[1] === ec)); });
+      if (hit && !found.has(hit[0])) { found.add(hit[0]);
+        const [w, r, c, dr, dc] = hit; for (let i = 0; i < w.length; i++) cell(r + dr * i, c + dc * i).classList.add('f');
+        document.querySelector(`[data-w="${w}"]`).classList.add('got'); toast(w + '!');
+        if (found.size === D.words.length) reveal(); } }
+    line = []; };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  function reveal() {
+    clearInterval(timer); const took = Math.round((Date.now() - t0) / 1000);
+    const free = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!cellUsed[r + ',' + c]) free.push([r, c]);
+    const out = document.getElementById('out');
+    out.innerHTML = `<div class="msg" id="m"></div>`;
+    const m = document.getElementById('m'); let i = 0;
+    const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = () => { if (i < free.length) { const [r, c] = free[i++]; cell(r, c).classList.add('left'); m.textContent += D.grid[r][c]; setTimeout(step, fast ? 0 : 90); }
+      else { m.textContent = 'STAY FRESH IN THE CLUTCH';
+        out.insertAdjacentHTML('beforeend', `<p class="muted" style="text-align:center;margin:6px 0 0">${took <= 60 ? 'Cleared in ' + took + ' seconds. Clutch.' : 'Cleared in overtime. Still counts.'}</p><button class="btn" id="nx">See why we wrote it for Axe</button>`);
+        document.getElementById('nx').onclick = pitch; out.scrollIntoView({behavior: fast ? 'auto' : 'smooth', block: 'center'}); } };
+    step();
+  }
+}
+
+function pitch() {
+  app.innerHTML = `${MARK}<div class="k" style="margin-top:14px">STAY FRESH IN THE CLUTCH</div>
+  <h2>Egypt's gamers live in clutch moments. Axe should be there when they do.</h2>
+  <p>At FWZ we've been building MENA's esports scene since 2014. Our events are packed with exactly the people Axe talks to: young, competitive and always on.</p>
+  <div class="stats">
+   <div class="stat"><b>11,000</b><span>visitors at ESS 2026, our flagship esports summit</span></div>
+   <div class="stat"><b>55M+</b><span>content views from ESS 2026</span></div>
+   <div class="stat"><b>15–35</b><span>our event audience, about 65–75% male</span></div>
+   <div class="stat"><b>860+</b><span>players in Qabda, MENA's first fighting-games initiative</span></div>
+  </div>
+  <div class="cut"><b>Picture this:</b> an Axe "Clutch Zone" at our next event. A fresh-up station between matches, a live leaderboard of the coolest comebacks, and creators hunting for the most clutch moment of the day.</div>
+  <div class="cut" style="border-color:var(--green)"><div class="k">YOUR MOVE</div><p style="margin:4px 0 0;font-size:18px"><b>Reply to my email with "GAME ON"</b> and I'll send you three ideas built around Axe, each one ready to brief.</p></div>
+  <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
+  <button class="btn alt" id="again">Play again</button>`;
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
+  document.getElementById('again').onclick = play;
+  scrollTo(0, 0);
+}
+intro();
+}
+</script>
+</body>
+</html>
