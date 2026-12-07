@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>A Quick Drive for Nissan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful and quick, a one-minute night drive sent from a gamer company to a car brand.
+   IDEA: an arcade street run: switch lanes, grab letter coins, the coins spell the pitch.
+   PICTURE: the canvas road is the hero, neon city edges, the car glowing pink.
+   COLOUR and TYPE: FWZ navy-purple, neon green, hot pink, lavender white; Chakra Petch + Inter.
+   LAYOUT: one phone column: intro, drive, pitch; reply CTA at the end. */
+:root{color-scheme:dark;--bg:#201535;--bg2:#2c1f48;--line:#3d2d62;--green:#0bff73;--pink:#ff0074;--white:#f5f3ff;--mute:#b9b0d6;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--white);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+h1,h2{font-family:'Chakra Petch',sans-serif;font-weight:700;line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,44px)}h2{font-size:29px}
+.k{font:700 13px 'Chakra Petch',sans-serif;color:var(--green)}
+.pink{color:var(--pink)}.muted{color:var(--mute)}
+.word{font:700 15px 'Chakra Petch',sans-serif}
+.btn{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:10px;background:var(--green);color:var(--bg);font:700 18px 'Chakra Petch',sans-serif;clip-path:polygon(0 0,100% 0,100% 70%,94% 100%,0 100%)}
+.btn.alt{background:var(--pink);color:#fff}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 10px;margin:4px 0 8px;min-height:30px}
+.w{display:flex;gap:3px}
+.s{width:19px;height:26px;border-bottom:2px solid var(--line);font:700 18px 'Chakra Petch',sans-serif;display:grid;place-items:center;color:var(--green)}
+.s.on{border-color:var(--green)}
+.stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ctrl button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--white);font:700 22px 'Chakra Petch',sans-serif}
+.ctrl button:active{background:var(--pink)}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.cut{background:var(--bg2);border:1px solid var(--line);padding:14px 16px;margin:12px 0;clip-path:polygon(0 0,100% 0,100% 82%,95% 100%,0 100%)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--bg2);border-left:3px solid var(--green);padding:10px 12px}
+.stat b{display:block;font:700 25px 'Chakra Petch',sans-serif;color:var(--green)}
+.stat span{font-size:13px;color:var(--mute)}
+.sig{margin-top:16px;font-size:14px;color:var(--mute)}.sig b{color:var(--white)}
+.copy{background:transparent;border:1px solid var(--line);color:var(--white);border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
+.big{font:700 28px/1.15 'Chakra Petch',sans-serif;color:var(--green);text-align:center;margin:18px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--green);color:var(--bg);padding:9px 14px;border-radius:8px;font:700 15px 'Chakra Petch',sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const MSG = 'LET GAMERS TAKE THE WHEEL';
+const LETTERS = MSG.replace(/ /g, '');
+const app = document.getElementById('app');
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1300); };
+let raf = 0;
+
+function intro() {
+  cancelAnimationFrame(raf);
+  app.innerHTML = `<span class="word">FWZ</span><div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+  <div class="k">FOR THE NISSAN TEAM · FROM YASMINE AT FWZ</div>
+  <h1>Take a one-minute <span class="pink">night drive</span> through Cairo.</h1>
+  <p class="muted">Switch lanes, grab the gold coins and dodge the cones. Every coin unlocks the next letter of a line we wrote just for you.</p>
+  <button class="btn" id="go">Start the engine</button>
+  <p class="hint">Tap the left or right side of the road, swipe, or use the arrow keys.</p></div>`;
+  document.getElementById('go').onclick = drive;
+}
+
+function drive() {
+  app.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="word">FWZ</span><span class="k" id="cnt">0 / ${LETTERS.length}</span></div>
+  <div class="slots" id="slots">${MSG.split(' ').map(w => `<span class="w">${[...w].map(() => '<span class="s"></span>').join('')}</span>`).join('')}</div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <div class="ctrl"><button id="L" aria-label="Move left">◀</button><button id="R" aria-label="Move right">▶</button></div>`;
+  const cv = document.getElementById('cv'), stage = document.getElementById('stage'), ctx = cv.getContext('2d');
+  const slots = [...document.querySelectorAll('.s')];
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 2); W = stage.clientWidth; H = Math.round(Math.min(W * 1.35, window.innerHeight * 0.58)); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); const ro = new ResizeObserver(size); ro.observe(stage);
+  const lanes = 3;
+  const roadX = () => W * 0.14, roadW = () => W * 0.72;
+  const laneX = i => roadX() + roadW() * (i + 0.5) / lanes;
+  let lane = 1, carX = laneX(1), got = 0, items = [], spawnT = 0, scroll = 0, speed = 260, slow = 0, last = performance.now(), t0 = last, finished = false, lastCoinLane = -1;
+  const move = d => { if (!finished) lane = Math.max(0, Math.min(lanes - 1, lane + d)); };
+  document.getElementById('L').onclick = () => move(-1); document.getElementById('R').onclick = () => move(1);
+  const key = e => { if (e.key === 'ArrowLeft') { move(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { move(1); e.preventDefault(); } };
+  window.addEventListener('keydown', key);
+  let sx = null;
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+  stage.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, r = stage.getBoundingClientRect();
+    if (Math.abs(dx) > 30) move(dx > 0 ? 1 : -1); else move(e.clientX - r.left < W / 2 ? -1 : 1); sx = null; });
+
+  function spawn() {
+    let l = Math.floor(Math.random() * lanes);
+    if (l === lastCoinLane && Math.random() < .5) l = (l + 1 + Math.floor(Math.random() * 2)) % lanes;
+    lastCoinLane = l; items.push({type: 'coin', lane: l, y: -30});
+    if (got > 2 && Math.random() < .45) { const c = (l + 1 + Math.floor(Math.random() * 2)) % lanes; items.push({type: 'cone', lane: c, y: -30 - 40 - Math.random() * 60}); }
+  }
+  function drawCar(x, y, hit) {
+    ctx.save(); ctx.translate(x, y); if (hit) ctx.rotate(Math.sin(performance.now() / 40) * .15);
+    const w = Math.min(46, W * .12), h = w * 1.8;
+    ctx.fillStyle = 'rgba(255,0,116,.25)'; ctx.beginPath(); ctx.ellipse(0, 6, w * .9, h * .62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff0074'; rr(-w / 2, -h / 2, w, h, w * .28); ctx.fill();
+    ctx.fillStyle = '#201535'; rr(-w * .36, -h * .26, w * .72, h * .22, 5); ctx.fill(); rr(-w * .34, h * .12, w * .68, h * .16, 5); ctx.fill();
+    ctx.fillStyle = '#fffbe0'; ctx.fillRect(-w * .42, -h / 2 + 2, w * .22, 5); ctx.fillRect(w * .2, -h / 2 + 2, w * .22, 5);
+    ctx.fillStyle = 'rgba(255,251,224,.12)'; ctx.beginPath(); ctx.moveTo(-w * .4, -h / 2); ctx.lineTo(-w * .9, -h * 1.6); ctx.lineTo(w * .9, -h * 1.6); ctx.lineTo(w * .4, -h / 2); ctx.fill();
+    ctx.restore();
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function frame() {
+    const now = performance.now(); const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    if (!finished) { speed = Math.min(360, speed + dt * 4); }
+    const v = (slow > 0 ? speed * .45 : speed) * (finished ? .3 : 1); slow -= dt;
+    scroll = (scroll + v * dt) % 60;
+    carX += (laneX(lane) - carX) * Math.min(1, dt * 14);
+    spawnT -= dt; if (spawnT <= 0 && !finished) { spawn(); spawnT = .5 + Math.random() * .3; }
+    const carY = H - Math.min(70, H * .16), cw = Math.min(46, W * .12);
+    items.forEach(it => it.y += v * dt);
+    items = items.filter(it => {
+      if (it.y > H + 40) return false;
+      const near = Math.abs(laneX(it.lane) - carX) < cw * .8 && Math.abs(it.y - carY) < cw * 1.1;
+      if (near && it.type === 'coin') { if (finished) return false; slots[got].textContent = LETTERS[got]; slots[got].classList.add('on'); got++; document.getElementById('cnt').textContent = got + ' / ' + LETTERS.length; if (got === LETTERS.length) finish(); return false; }
+      if (near && it.type === 'cone' && slow <= 0) { slow = .9; toast('Cone! Shake it off'); return false; }
+      return true;
+    });
+    // scene
+    ctx.fillStyle = '#160e26'; ctx.fillRect(0, 0, W, H);
+    for (let i = -1; i < H / 60 + 1; i++) { const y = i * 60 + scroll;
+      ctx.fillStyle = '#2c1f48'; ctx.fillRect(0, y, roadX() - 6, 52); ctx.fillRect(roadX() + roadW() + 6, y, W, 52);
+      ctx.fillStyle = i % 3 === 0 ? '#0bff73' : i % 3 === 1 ? '#ff0074' : '#f5f3ff'; ctx.globalAlpha = .55; ctx.fillRect(6, y + 14, roadX() - 20, 4); ctx.fillRect(roadX() + roadW() + 14, y + 30, W - roadX() - roadW() - 20, 4); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#251a3d'; ctx.fillRect(roadX(), 0, roadW(), H);
+    ctx.fillStyle = '#f5f3ff'; ctx.fillRect(roadX(), 0, 3, H); ctx.fillRect(roadX() + roadW() - 3, 0, 3, H);
+    ctx.fillStyle = 'rgba(245,243,255,.5)';
+    for (let l = 1; l < lanes; l++) { const x = roadX() + roadW() * l / lanes - 2; for (let y = -60 + scroll * 2 % 60; y < H; y += 60) ctx.fillRect(x, y, 4, 30); }
+    items.forEach(it => { const x = laneX(it.lane);
+      if (it.type === 'coin') { ctx.fillStyle = 'rgba(255,210,63,.25)'; ctx.beginPath(); ctx.arc(x, it.y, 24, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, it.y, 17, 0, 7); ctx.fill(); ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#201535'; ctx.font = '700 18px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', x, it.y + 1); }
+      else { ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(x, it.y - 16); ctx.lineTo(x + 12, it.y + 12); ctx.lineTo(x - 12, it.y + 12); ctx.fill();
+        ctx.fillStyle = '#f5f3ff'; ctx.fillRect(x - 7, it.y - 1, 14, 4); ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 15, it.y + 11, 30, 5); } });
+    drawCar(carX, carY, slow > 0);
+    if (document.body.contains(cv)) raf = requestAnimationFrame(frame); else { ro.disconnect(); window.removeEventListener('keydown', key); }
+  }
+  raf = requestAnimationFrame(frame);
+  function finish() {
+    finished = true; const took = Math.round((performance.now() - t0) / 1000);
+    setTimeout(() => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key);
+      app.querySelector('.ctrl').outerHTML = `<div class="big">${MSG}</div><p class="muted" style="text-align:center;margin:0">Message unlocked in ${took} seconds.</p><button class="btn" id="nx">See why we wrote it for Nissan</button>`;
+      document.getElementById('nx').onclick = pitch; }, 900);
+  }
+}
+
+function pitch() {
+  cancelAnimationFrame(raf);
+  app.innerHTML = `<span class="word">FWZ</span><div class="k" style="margin-top:14px">LET GAMERS TAKE THE WHEEL</div>
+  <h2>Nissan already knows gamers can drive. Let's prove it again in Egypt.</h2>
+  <p>With GT Academy, Nissan turned racing gamers into real racing drivers. At FWZ we've been building MENA's esports scene since 2014, and our events are full of the next generation of drivers: young, competitive and always on.</p>
+  <div class="stats">
+   <div class="stat"><b>11,000</b><span>visitors at ESS 2026, our flagship esports summit</span></div>
+   <div class="stat"><b>55M+</b><span>content views from ESS 2026</span></div>
+   <div class="stat"><b>15–35</b><span>our event audience, about 65–75% male</span></div>
+   <div class="stat"><b>1st</b><span>car brand in Egyptian esports, brought in by FWZ at ESS 2026</span></div>
+  </div>
+  <div class="cut">That first car brand turned its vehicles into gaming stations, with a racing game running on a screen in the truck bed, powered by the car itself. <b>300+ players</b> got behind the wheel and its content passed <b>160K+ views</b>. Real owners later asked online how to connect a PS5 to their cars.</div>
+  <div class="cut" style="border-color:var(--pink)"><b>Picture this:</b> a Nissan "Gamer Grid" at our next event. Your cars as racing rigs, a live sim-racing leaderboard, and the fastest gamers in Egypt earning a real day behind the wheel.</div>
+  <div class="cut" style="border-color:var(--green)"><div class="k">YOUR MOVE</div><p style="margin:4px 0 0;font-size:18px"><b>Reply to my email with "START ENGINE"</b> and I'll send you three ideas built around Nissan, each one ready to brief.</p></div>
+  <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
+  <button class="btn alt" id="again">Drive again</button>`;
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
+  document.getElementById('again').onclick = drive;
+  scrollTo(0, 0);
+}
+intro();
+}
+</script>
+</body>
+</html>
