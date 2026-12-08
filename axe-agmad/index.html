@@ -108,20 +108,20 @@ function intro() {
   clearInterval(loop);
   app.innerHTML = `<div class="k">A GAME FOR THE AXE TEAM · FROM YASMINE AT FWZ</div>
   <h1 class="disp">The blind smell test</h1>
-  <p>The counter is full of fancy perfume bottles with fancy price tags. Only one thing actually turns heads. You have <b>20 seconds</b>: tap every Axe can, skip the bottles, and unlock a line written just for you.</p>
+  <p>The counter is full of fancy perfume bottles with fancy price tags. Only one thing actually turns heads. You have <b>12 seconds</b>: tap every Axe can, skip the bottles, and unlock a line written just for you.</p>
   <div class="rules"><div class="rule yes">${CAN}<b>Tap it</b></div><div class="rule no">${BOTTLE}<b>Skip it</b></div></div>
   <button class="btn" id="go">Start the test</button>`;
   document.getElementById('go').onclick = play;
 }
 
 function play() {
-  app.innerHTML = `<div class="hud"><span class="k">BLIND SMELL TEST</span><span class="clock" id="clk">20</span></div>
+  app.innerHTML = `<div class="hud"><span class="k">BLIND SMELL TEST</span><span class="clock" id="clk">12</span></div>
   <div class="line ar" id="ln"><span class="ghost">${LINE.replace(/[^ ]/g, '•')}</span></div>
   <div class="counter">${[0, 1, 2, 3, 4, 5].map(i => `<button class="slot" data-i="${i}" aria-label="Shelf ${i + 1}"><span class="burst"></span><span class="item"></span><span class="heart">♥</span></button>`).join('')}</div>
   <div class="crowd">${[0, 1, 2, 3, 4, 5].map(() => '<span class="head"></span>').join('')}</div>`;
   const slots = [...app.querySelectorAll('.slot')], heads = [...app.querySelectorAll('.head')];
   const st = slots.map(() => ({kind: null, t: 0}));
-  let got = 0, left = 20, next = .3, lastSlot = -1, axeStreak = 0, last = performance.now(), over = false;
+  let got = 0, left = 12, next = .3, lastSlot = -1, axeStreak = 0, last = performance.now(), over = false;
   const draw = () => { let n = 0, out = '';
     for (const c of CHARS) { if (c === ' ') { out += ' '; continue; } if (n < got) out += c; n++; }
     const rest = CHARS.slice(out.length).map(c => c === ' ' ? ' ' : '•').join('');
@@ -129,7 +129,7 @@ function play() {
   const hide = i => { st[i] = {kind: null, t: 0}; slots[i].classList.remove('up'); };
   slots.forEach((el, i) => el.addEventListener('pointerdown', e => {
     e.preventDefault(); if (over) return; const s = st[i];
-    if (s.kind === 'axe') { got++; draw(); hide(i); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    if (s.kind === 'axe') { got = Math.min(NEED, got + 2); draw(); hide(i); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
       const h = heads[Math.floor(Math.random() * heads.length)]; h.classList.add('turn'); setTimeout(() => h.classList.remove('turn'), 700);
       if (got >= NEED) end(true); }
     else if (s.kind === 'bottle') { hide(i); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); toast(['Nice bottle. Nobody turned.', 'Expensive. Not Axe.', 'Smells like a price tag']['012'[Math.floor(Math.random() * 3)]]); }
@@ -145,16 +145,16 @@ function play() {
     if (next <= 0) {
       const free = st.map((s, i) => !s.kind && i !== lastSlot ? i : -1).filter(i => i >= 0);
       if (free.length) { const i = free[Math.floor(Math.random() * free.length)]; lastSlot = i;
-        const kind = axeStreak >= 3 || Math.random() < .72 ? (axeStreak >= 3 ? 'bottle' : 'axe') : 'bottle';
+        const kind = axeStreak >= 4 ? 'bottle' : Math.random() < .75 ? 'axe' : 'bottle';
         axeStreak = kind === 'axe' ? axeStreak + 1 : 0;
         st[i] = {kind, t: kind === 'axe' ? 1.25 : 1.1}; slots[i].querySelector('.item').innerHTML = kind === 'axe' ? CAN : BOTTLE; slots[i].classList.add('up'); }
-      next = .42 + Math.random() * .2;
+      next = .34 + Math.random() * .14;
     }
   }, 40);
   function end(won) {
     over = true; clearInterval(loop); got = NEED; draw(); slots.forEach((_, i) => hide(i)); heads.forEach(h => h.classList.add('turn'));
     setTimeout(() => {
-      app.querySelector('.crowd').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'TEST PASSED IN ' + Math.round(20 - left) + ' SECONDS' : 'TIME! AXE WINS ANYWAY'}</div>
+      app.querySelector('.crowd').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'TEST PASSED IN ' + Math.round(12 - left) + ' SECONDS' : 'TIME! AXE WINS ANYWAY'}</div>
       <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Way cooler than the coolest perfume. Every head in the room just agreed.</p>
       <button class="btn" id="nx">Now meet the crowd</button></div>`);
       document.getElementById('nx').onclick = pitch;
@@ -164,7 +164,7 @@ function play() {
 
 function pitch() {
   clearInterval(loop);
-  const pics = ['img8/crowd_hall.jpg', 'img8/players.jpg', 'img/g_selfie.jpg', 'img8/rb_wheel.jpg', 'img8/trophy.jpg', 'img8/crowd_phones.jpg'];
+  const pics = ['img/g_selfie.jpg', 'img8/rb_wheel.jpg', 'img8/trophy.jpg', 'img8/crowd_phones.jpg'];
   app.innerHTML = `<div class="ess">
   <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.remove()"><div class="in">
    <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
