@@ -79,7 +79,7 @@ h1{font-size:clamp(44px,13vw,60px);margin:8px 0 12px}
 .sig{margin-top:14px;font-size:14px;color:#b8c3e0}.sig b{color:#fff}
 .copy{background:transparent;border:1px solid #2b3a66;border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
 .note{font-size:12px;color:#7d89aa;margin-top:10px}
-.again{background:transparent;border:1px solid #2b3a66;color:#fff;border-radius:12px;width:100%;min-height:50px;margin-top:14px;font:700 16px 'Chakra Petch',sans-serif}
+.again{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--lime);color:var(--ess);border-radius:12px;width:100%;min-height:54px;margin-top:14px;font:700 17px 'Chakra Petch',sans-serif;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -168,7 +168,7 @@ function pitch() {
   app.innerHTML = `<div class="ess">
   <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.onerror=null;this.src='img/ess-hall.jpg'"><div class="in">
    <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
-   <h2>11,000 gamers. One arena. Imagine it all smelling like Axe.</h2>
+   <h2>11,000 gamers. Two days. One name they should leave remembering: Axe.</h2>
    <p style="margin:0;color:#d5dcf0">ESS is Egypt's biggest esports summit, run by FWZ. Two days of finals, creators and the crowd Axe talks to every day.</p></div></div>
   <div class="pad"><div class="estats">
    <div class="estat"><b>11,000+</b><span>attendees over two days at ESS 2026</span></div>
@@ -178,17 +178,16 @@ function pitch() {
   </div></div>
   <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
   <div class="pad">
-   <h3>How Axe owns ESS 2027</h3>
-   <div class="idea"><b>The Agmad Blind Test.</b> A booth in the outdoor activation zone where players blind-smell Axe against designer perfumes. Every vote goes live on the big screen.</div>
-   <div class="idea"><b>An Axe quest in the FWZ App.</b> Visitors earn points by trying a scent, posting the test, or winning a match, then redeem them for Axe prizes.</div>
-   <div class="idea"><b>The freshest player on the leaderboard.</b> An Axe-branded spot on the live leaderboard and the arena screens, all weekend long.</div>
+   <h3>Three ways Axe can own ESS 2027</h3>
+   <div class="idea"><b>Own the Esports Arena.</b> The indoor arena is where the finals, the trophies and the loudest moments happen. Axe takes the stage branding, the arena screens and the live stream overlays, and presents the finals MVP on stage.</div>
+   <div class="idea"><b>Power the Gen Gamers area.</b> The outdoor area where thousands play PC, PlayStation, mobile and arcade all weekend. Every station is powered by Axe, and Axe prizes sit in the app's redeem store, so players can win them with the points they collect.</div>
+   <div class="idea"><b>Your own booth, amplified by the FWZ App.</b> Bring your own activation, from the Agmad Blind Test to anything your team dreams up. The booth goes live in the FWZ App, and visitors scan in to earn points. That pushes traffic to your booth from 12,000+ active app users.</div>
    <div class="cta"><div style="font:700 13px 'Chakra Petch',sans-serif">YOUR MOVE</div><b>Reply "AGMAD" to my email and I'll send you the full ESS 2027 plan for Axe.</b></div>
    <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
-   <button class="again" id="again">Take the test again</button>
+   <a class="again" href="https://ess.gg/pages/ess-2027/" target="_blank" rel="noopener">Step inside ESS 2027 →</a>
    <p class="note">Photos from past ESS editions. Figures from the ESS 2026 event report.</p>
   </div></div>`;
   document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
-  document.getElementById('again').onclick = intro;
   scrollTo(0, 0);
 }
 intro();
