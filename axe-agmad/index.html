@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>The Blind Smell Test: A Game for Axe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=Cairo:wght@700;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident and cheeky like Axe: body spray that beats designer perfume, no apologies.
+   IDEA: a blind smell test at a perfume counter: fancy bottles everywhere, only Axe turns heads.
+   PICTURE: a six-slot counter where cans and bottles pop up; then the ESS arena in real photos.
+   COLOUR and TYPE: Axe black with gold, Cairo for the Arabic line; ESS page in ESS navy, lime and cyan with Chakra Petch.
+   LAYOUT: one phone column: intro, 20-second test, Arabic reveal, ESS pitch with reply CTA. */
+:root{color-scheme:dark;--bg:#0a0a0c;--panel:#16161b;--line:#2a2a33;--txt:#f5f2ec;--mute:#a7a3b0;--gold:#e8c27a;--pink:#ff4d6d;
+--ess:#0a1020;--ess2:#111a33;--lime:#c6ff3d;--cyan:#38e1ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+.disp{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1;letter-spacing:.5px}
+h1{font-size:clamp(44px,13vw,60px);margin:8px 0 12px}
+.k{font:800 13px Inter,sans-serif;color:var(--gold)}
+.muted{color:var(--mute)}
+.ar{font-family:Cairo,sans-serif;font-weight:900;direction:rtl;unicode-bidi:isolate}
+.btn{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:14px;background:var(--gold);color:var(--bg);font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.rule svg{width:46px;height:80px;display:block;margin:0 auto 6px}
+.rule b{display:block;font:400 18px Anton,Impact,sans-serif;text-transform:uppercase}
+.rule.yes b{color:var(--gold)}.rule.no b{color:var(--mute)}
+.hud{display:flex;justify-content:space-between;align-items:center}
+.clock{font:400 30px Anton,Impact,sans-serif;color:var(--gold)}
+.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9vw,40px);color:var(--gold);padding:4px 10px}
+.line .ghost{color:#3a3a44}
+.counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:18px;background:linear-gradient(#1c1a14,#0f0e0b);border:1px solid #3a3322}
+.slot{position:relative;aspect-ratio:3/4;border:0;border-radius:12px;background:radial-gradient(circle at 50% 85%,#2a2519,#141310 70%);padding:0;overflow:hidden}
+.slot .item{position:absolute;left:50%;bottom:6%;width:56%;transform:translate(-50%,110%);transition:transform .16s ease-out}
+.slot.up .item{transform:translate(-50%,0)}
+.slot .item svg{width:100%;height:auto;display:block}
+.slot .burst{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,rgba(232,194,122,.9),transparent 60%)}
+.slot.hit .burst{animation:burst .5s ease-out}
+.slot.miss{animation:nope .3s}
+.slot .heart{position:absolute;left:50%;top:40%;font:400 26px Anton,Impact,sans-serif;color:var(--gold);opacity:0;pointer-events:none;transform:translate(-50%,0)}
+.slot.hit .heart{animation:rise .7s ease-out}
+@keyframes burst{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes rise{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-60px)}}
+@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.crowd{display:flex;justify-content:space-between;margin:12px 4px 0}
+.head{width:13%;aspect-ratio:1;border-radius:50% 50% 45% 45%;background:#2a2a33;position:relative;transition:transform .3s}
+.head::after{content:'';position:absolute;left:30%;right:30%;top:42%;height:8%;border-radius:4px;background:#0a0a0c}
+.head.turn{transform:rotate(-14deg) scale(1.08);background:var(--gold)}
+@media (prefers-reduced-motion:reduce){.slot .item{transition:none}.slot.hit .burst,.slot.hit .heart,.slot.miss{animation:none}}
+.reveal{text-align:center;margin-top:18px}
+.reveal .ar{font-size:clamp(40px,12vw,56px);color:var(--gold);line-height:1.3}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:10px;font:800 15px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.on{opacity:1}
+/* ESS page */
+.ess{background:var(--ess);margin:-14px -14px -24px;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.hero{position:relative;min-height:330px;background:#0a1020;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.hero .in{position:relative;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;background:linear-gradient(transparent 20%,rgba(10,16,32,.95))}
+.ek{font:700 13px 'Chakra Petch',sans-serif;color:var(--lime);letter-spacing:.5px}
+.ess h2{font:700 34px/1.05 'Chakra Petch',sans-serif;margin:6px 0 8px;text-wrap:balance}
+.ess h3{font:700 22px/1.1 'Chakra Petch',sans-serif;margin:22px 0 8px}
+.ess .pad{padding:0 16px}
+.estats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.estat{background:var(--ess2);border:1px solid #1e2a4d;border-radius:12px;padding:12px}
+.estat b{display:block;font:700 30px 'Chakra Petch',sans-serif;color:var(--lime)}
+.estat span{font-size:13px;color:#b8c3e0}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;margin:0 0 4px}
+.strip img{flex:none;width:72%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:#111a33}
+.idea{background:var(--ess2);border-left:3px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:8px 0}
+.idea b{color:var(--cyan)}
+.cta{background:var(--lime);color:var(--ess);border-radius:14px;padding:16px;margin:16px 0 0}
+.cta b{font:700 22px/1.15 'Chakra Petch',sans-serif;display:block}
+.sig{margin-top:14px;font-size:14px;color:#b8c3e0}.sig b{color:#fff}
+.copy{background:transparent;border:1px solid #2b3a66;border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
+.note{font-size:12px;color:#7d89aa;margin-top:10px}
+.again{background:transparent;border:1px solid #2b3a66;color:#fff;border-radius:12px;width:100%;min-height:50px;margin-top:14px;font:700 16px 'Chakra Petch',sans-serif}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
+document.addEventListener('gesturestart', e => e.preventDefault(), {passive: false});
+{
+const LINE = 'أجمد من أجمد برفان';
+const CHARS = [...LINE];
+const NEED = CHARS.filter(c => c !== ' ').length;
+const IMG = 'https://ess.gg/wp-content/uploads/html-page-publisher/ess-2027/assets/';
+const app = document.getElementById('app');
+const toast = t => { const el = document.getElementById('toast'); el.innerHTML = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 900); };
+let loop = null;
+
+const CAN = `<svg viewBox="0 0 46 96" aria-hidden="true"><rect x="15" y="2" width="16" height="9" rx="2" fill="#c9c9c9"/><rect x="19" y="0" width="8" height="5" rx="1" fill="#8a8a8a"/>
+<rect x="8" y="11" width="30" height="83" rx="10" fill="#111" stroke="#3a3322" stroke-width="1.5"/><rect x="8" y="40" width="30" height="20" fill="#e8c27a"/>
+<text x="23" y="32" text-anchor="middle" font-family="Anton,Impact" font-size="12" fill="#fff">AXE</text><rect x="12" y="16" width="4" height="72" rx="2" fill="#fff" opacity=".12"/></svg>`;
+const BOTTLE = `<svg viewBox="0 0 46 96" aria-hidden="true"><rect x="17" y="6" width="12" height="16" rx="2" fill="#b9a7d9"/><rect x="14" y="0" width="18" height="9" rx="3" fill="#d9cbe8"/>
+<path d="M6,30 q0,-8 8,-8 h18 q8,0 8,8 v52 q0,10 -10,10 h-14 q-10,0 -10,-10z" fill="#e9e1f5" opacity=".75" stroke="#b9a7d9" stroke-width="1.5"/>
+<rect x="12" y="48" width="22" height="16" rx="2" fill="#fff" opacity=".85"/><text x="23" y="59" text-anchor="middle" font-family="Georgia,serif" font-size="5.5" fill="#6b5a8a">Eau de Fancy</text></svg>`;
+
+function intro() {
+  clearInterval(loop);
+  app.innerHTML = `<div class="k">A GAME FOR THE AXE TEAM · FROM YASMINE AT FWZ</div>
+  <h1 class="disp">The blind smell test</h1>
+  <p>The counter is full of fancy perfume bottles with fancy price tags. Only one thing actually turns heads. You have <b>20 seconds</b>: tap every Axe can, skip the bottles, and unlock a line written just for you.</p>
+  <div class="rules"><div class="rule yes">${CAN}<b>Tap it</b></div><div class="rule no">${BOTTLE}<b>Skip it</b></div></div>
+  <button class="btn" id="go">Start the test</button>`;
+  document.getElementById('go').onclick = play;
+}
+
+function play() {
+  app.innerHTML = `<div class="hud"><span class="k">BLIND SMELL TEST</span><span class="clock" id="clk">20</span></div>
+  <div class="line ar" id="ln"><span class="ghost">${LINE.replace(/[^ ]/g, '•')}</span></div>
+  <div class="counter">${[0, 1, 2, 3, 4, 5].map(i => `<button class="slot" data-i="${i}" aria-label="Shelf ${i + 1}"><span class="burst"></span><span class="item"></span><span class="heart">♥</span></button>`).join('')}</div>
+  <div class="crowd">${[0, 1, 2, 3, 4, 5].map(() => '<span class="head"></span>').join('')}</div>`;
+  const slots = [...app.querySelectorAll('.slot')], heads = [...app.querySelectorAll('.head')];
+  const st = slots.map(() => ({kind: null, t: 0}));
+  let got = 0, left = 20, next = .3, lastSlot = -1, axeStreak = 0, last = performance.now(), over = false;
+  const draw = () => { let n = 0, out = '';
+    for (const c of CHARS) { if (c === ' ') { out += ' '; continue; } if (n < got) out += c; n++; }
+    const rest = CHARS.slice(out.length).map(c => c === ' ' ? ' ' : '•').join('');
+    document.getElementById('ln').innerHTML = `<span>${out}</span><span class="ghost">${rest}</span>`; };
+  const hide = i => { st[i] = {kind: null, t: 0}; slots[i].classList.remove('up'); };
+  slots.forEach((el, i) => el.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (over) return; const s = st[i];
+    if (s.kind === 'axe') { got++; draw(); hide(i); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+      const h = heads[Math.floor(Math.random() * heads.length)]; h.classList.add('turn'); setTimeout(() => h.classList.remove('turn'), 700);
+      if (got >= NEED) end(true); }
+    else if (s.kind === 'bottle') { hide(i); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); toast(['Nice bottle. Nobody turned.', 'Expensive. Not Axe.', 'Smells like a price tag']['012'[Math.floor(Math.random() * 3)]]); }
+  }));
+  clearInterval(loop);
+  loop = setInterval(() => {
+    const now = performance.now(), dt = Math.max(0, Math.min(.2, (now - last) / 1000)); last = now;
+    if (over) return;
+    left -= dt; document.getElementById('clk').textContent = Math.max(0, Math.ceil(left));
+    if (left <= 0) { end(false); return; }
+    st.forEach((s, i) => { if (s.kind) { s.t -= dt; if (s.t <= 0) hide(i); } });
+    next -= dt;
+    if (next <= 0) {
+      const free = st.map((s, i) => !s.kind && i !== lastSlot ? i : -1).filter(i => i >= 0);
+      if (free.length) { const i = free[Math.floor(Math.random() * free.length)]; lastSlot = i;
+        const kind = axeStreak >= 3 || Math.random() < .72 ? (axeStreak >= 3 ? 'bottle' : 'axe') : 'bottle';
+        axeStreak = kind === 'axe' ? axeStreak + 1 : 0;
+        st[i] = {kind, t: kind === 'axe' ? 1.25 : 1.1}; slots[i].querySelector('.item').innerHTML = kind === 'axe' ? CAN : BOTTLE; slots[i].classList.add('up'); }
+      next = .42 + Math.random() * .2;
+    }
+  }, 40);
+  function end(won) {
+    over = true; clearInterval(loop); got = NEED; draw(); slots.forEach((_, i) => hide(i)); heads.forEach(h => h.classList.add('turn'));
+    setTimeout(() => {
+      app.querySelector('.crowd').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'TEST PASSED IN ' + Math.round(20 - left) + ' SECONDS' : 'TIME! AXE WINS ANYWAY'}</div>
+      <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Way cooler than the coolest perfume. Every head in the room just agreed.</p>
+      <button class="btn" id="nx">Now meet the crowd</button></div>`);
+      document.getElementById('nx').onclick = pitch;
+    }, 500);
+  }
+}
+
+function pitch() {
+  clearInterval(loop);
+  const pics = ['img8/crowd_hall.jpg', 'img8/players.jpg', 'img/g_selfie.jpg', 'img8/rb_wheel.jpg', 'img8/trophy.jpg', 'img8/crowd_phones.jpg'];
+  app.innerHTML = `<div class="ess">
+  <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.remove()"><div class="in">
+   <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
+   <h2>11,000 gamers. One arena. Imagine it all smelling like Axe.</h2>
+   <p style="margin:0;color:#d5dcf0">ESS is Egypt's biggest esports summit, run by FWZ. Two days of finals, creators and the crowd Axe talks to every day.</p></div></div>
+  <div class="pad"><div class="estats">
+   <div class="estat"><b>11,000+</b><span>attendees over two days at ESS 2026</span></div>
+   <div class="estat"><b>55M+</b><span>views</span></div>
+   <div class="estat"><b>500+</b><span>creators posting from the event</span></div>
+   <div class="estat"><b>Gen Z</b><span>the core of a 13–40 crowd</span></div>
+  </div></div>
+  <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${IMG}${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
+  <div class="pad">
+   <h3>How Axe owns ESS 2027</h3>
+   <div class="idea"><b>The Agmad Blind Test.</b> A booth in the outdoor activation zone where players blind-smell Axe against designer perfumes. Every vote goes live on the big screen.</div>
+   <div class="idea"><b>An Axe quest in the FWZ App.</b> Visitors earn points by trying a scent, posting the test, or winning a match, then redeem them for Axe prizes.</div>
+   <div class="idea"><b>The freshest player on the leaderboard.</b> An Axe-branded spot on the live leaderboard and the arena screens, all weekend long.</div>
+   <div class="cta"><div style="font:700 13px 'Chakra Petch',sans-serif">YOUR MOVE</div><b>Reply "AGMAD" to my email and I'll send you the full ESS 2027 plan for Axe.</b></div>
+   <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
+   <button class="again" id="again">Take the test again</button>
+   <p class="note">Photos from past ESS editions. Figures from the ESS 2026 event report.</p>
+  </div></div>`;
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
+  document.getElementById('again').onclick = intro;
+  scrollTo(0, 0);
+}
+intro();
+}
+</script>
+</body>
+</html>
