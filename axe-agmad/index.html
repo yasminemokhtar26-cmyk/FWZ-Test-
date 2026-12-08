@@ -164,9 +164,9 @@ function play() {
 
 function pitch() {
   clearInterval(loop);
-  const pics = ['img/g_selfie.jpg', 'img8/rb_wheel.jpg', 'img8/trophy.jpg', 'img8/crowd_phones.jpg'];
+  const pics = ['img/ess-hall.jpg', 'img/ess-win.jpg', 'img/ess-truck.jpg', 'img/ess-stage.jpg', 'img/ess-car.jpg', 'img/ess-purple.jpg', 'img/ess-final.jpg', IMG + 'img/g_selfie.jpg', IMG + 'img8/rb_wheel.jpg', IMG + 'img8/trophy.jpg', IMG + 'img8/crowd_phones.jpg'];
   app.innerHTML = `<div class="ess">
-  <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.remove()"><div class="in">
+  <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.onerror=null;this.src='img/ess-hall.jpg'"><div class="in">
    <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
    <h2>11,000 gamers. One arena. Imagine it all smelling like Axe.</h2>
    <p style="margin:0;color:#d5dcf0">ESS is Egypt's biggest esports summit, run by FWZ. Two days of finals, creators and the crowd Axe talks to every day.</p></div></div>
@@ -176,7 +176,7 @@ function pitch() {
    <div class="estat"><b>500+</b><span>creators posting from the event</span></div>
    <div class="estat"><b>Gen Z</b><span>the core of a 13–40 crowd</span></div>
   </div></div>
-  <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${IMG}${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
+  <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
   <div class="pad">
    <h3>How Axe owns ESS 2027</h3>
    <div class="idea"><b>The Agmad Blind Test.</b> A booth in the outdoor activation zone where players blind-smell Axe against designer perfumes. Every vote goes live on the big screen.</div>
